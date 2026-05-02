@@ -1,0 +1,109 @@
+{
+  "project_context": {
+    "domain": "Automation SaaS & Freelance Scanner",
+    "theme": "dark",
+    "archetype": "4 (Swiss & High-Contrast)",
+    "emotional_tone": "Authoritative, Precise, High-Tech, Ruthless Efficiency",
+    "design_freedom": "HIGH - Data-heavy but visually striking orchestration tool"
+  },
+  "colors": {
+    "background": "#0A0A0A",
+    "surface": "#141414",
+    "surface_hover": "#1E1E1E",
+    "primary": "#FFD700",
+    "primary_hover": "#E6C200",
+    "primary_foreground": "#000000",
+    "secondary": "#0044FF",
+    "secondary_foreground": "#FFFFFF",
+    "destructive": "#FF2A2A",
+    "destructive_foreground": "#FFFFFF",
+    "muted": "#1F1F22",
+    "muted_foreground": "#A1A1AA",
+    "text_primary": "#EDEDED",
+    "text_secondary": "#A1A1AA",
+    "border": "#27272A",
+    "ring": "#FFD700",
+    "glass": "bg-black/60 backdrop-blur-2xl border border-white/10"
+  },
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "body_font": "JetBrains Mono",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter leading-none",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "h4": "text-lg sm:text-xl font-medium tracking-tight",
+      "body": "text-base font-normal leading-relaxed",
+      "small": "text-sm font-medium",
+      "overline": "text-xs font-bold uppercase tracking-[0.2em] text-[#A1A1AA]"
+    },
+    "guidelines": [
+      "Use JetBrains Mono for all numeric data, tables, code snippets, and standard body text to give a command-center/developer tool vibe.",
+      "Never use pure white (#FFFFFF) for body text; use #EDEDED.",
+      "Apply tight tracking to all Cabinet Grotesk headings."
+    ]
+  },
+  "layout_spacing": {
+    "container_padding": "p-6 md:p-8 lg:p-12",
+    "grid_gap": "gap-6 md:gap-8",
+    "section_margin": "my-16 md:my-24",
+    "strategies": [
+      "Use 'Control Room' grid layout for the dashboard (dense, data-rich).",
+      "Employ pure CSS grid with tight gaps (gap-4 or gap-6).",
+      "Every pixel utilized, no jagged bottoms on dashboard widgets."
+    ]
+  },
+  "surface_strategies": {
+    "header": "Crystal Glass (bg-black/60 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/10)",
+    "cards": "Flat background (#141414), 1px solid border (#27272A), sharp corners (rounded-sm or rounded-none), NO soft shadows. Use 'Grid Borders' look.",
+    "buttons": "High contrast. Primary CTA is Cyber Yellow with Black text. Secondary is Electric Blue with White text. Hover states must shift to a lighter hue and retain 3:1 contrast minimum."
+  },
+  "components": {
+    "buttons": "Square or minimally rounded (rounded-sm). Add 1px border. Font must be bold and tracking-wide.",
+    "inputs": "Shadcn/UI heavily customized: bg-[#0A0A0A], border-[#27272A], focus:ring-[#FFD700] focus:ring-1 focus:border-[#FFD700].",
+    "tables": "Dense rows. Header in JetBrains Mono uppercase overline style. Hover effect: bg-[#141414].",
+    "badges": "Stark contrast. e.g., bg-[#0044FF]/20 text-[#0044FF] border border-[#0044FF]/50.",
+    "charts": "Recharts. Use #FFD700 (Primary) and #0044FF (Secondary). Dark tooltips with border.",
+    "libraries": [
+      "lucide-react (Icons)",
+      "framer-motion (Page transitions and row staggered entry)",
+      "recharts (Analytics)",
+      "sonner (Toasts - stark dark theme with yellow/red/green borders)"
+    ]
+  },
+  "animation_motion": {
+    "hover": "Translate Y by -2px, slight border color brighten.",
+    "entrance": "Staggered fade-up (framer-motion) for list items and opportunities.",
+    "feedback": "Micro-interactions on buttons. Sonner toasts slide in from bottom right."
+  },
+  "media_assets": {
+    "images": [
+      {
+        "slug": "automation_hero",
+        "url": "https://static.prod-images.emergentagent.com/jobs/722a516e-e6b8-4730-9bc2-d91f4ff96ef3/images/a0e73ed9f4e5df46f325c7d4bf5f54f033a8cb38710bc9c18414f7dec65897da.png",
+        "category": "hero_background",
+        "description": "Abstract 3D render of interconnected glowing nodes. Use as a large hero background or splash screen for login/onboarding with a bg-black/50 overlay."
+      },
+      {
+        "slug": "abstract_glass_tech",
+        "url": "https://static.prod-images.emergentagent.com/jobs/722a516e-e6b8-4730-9bc2-d91f4ff96ef3/images/4d6f57553bcfc2f01dc626295458880c326db700ed28e0cc4f8d0d079b04e168.png",
+        "category": "card_texture",
+        "description": "Frosted glass overlapping neon blue/yellow light leaks. Use as an accent background for 'Premium' or 'High Value Opportunity' cards."
+      }
+    ],
+    "icons": "lucide-react"
+  },
+  "accessibility": {
+    "contrast": "Ensure minimum 4.5:1 for standard text. Cyber Yellow text on black background is excellent.",
+    "testing": "All interactive elements MUST include data-testid attribute (e.g., data-testid='approve-opportunity-btn').",
+    "focus": "focus-visible:ring-2 focus-visible:ring-[#FFD700] focus-visible:outline-none"
+  },
+  "instructions_to_main_agent": [
+    "Build the dashboard exclusively in Dark Mode.",
+    "Prioritize Shadcn/UI components but strip away the default 'Vercel' rounded aesthetic. Enforce sharp edges (rounded-sm) and stark borders.",
+    "Use JetBrains Mono for all tabular data, code snippets, AI demo outputs, and standard text to sell the 'Automation/Developer Tool' narrative.",
+    "Implement the 'Telegram Dashboard' as a responsive web view that mimics a command center, capable of fitting nicely into a mobile browser or Telegram Web App view.",
+    "For the 'Demo Generator' output, use a dedicated side-panel or modal with a code-editor aesthetic.",
+    "Make sure to install 'lucide-react', 'framer-motion', and 'recharts'."
+  ]
+}
