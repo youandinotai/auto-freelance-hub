@@ -25,6 +25,7 @@ from models import (
     AnalyticsSummary,
 )
 from auth import hash_password, verify_password, create_access_token, get_current_user
+import asyncio
 import llm_service
 import llm_router
 import scanners
@@ -201,32 +202,8 @@ async def create_opportunity(payload: OpportunityCreate, current=Depends(get_cur
     )
     if not opp.estimated_value:
         opp.estimated_value = analysis["recommended_price_usd"]
-    doc = _mongo_doc(opp)
-    await db.opportunities.insert_one(doc)
-    doc.pop("_id", None)
-    # ecosystem hooks (fire and forget, env-gated)
-    try:
-        await telegram_bot.notify_new_opportunity(db, doc)
-    except Exception as e:
-        log.warning(f"telegram notify failed: {e}")
-    try:
-        await mcp_memory.upsert_opportunity(doc)
-    except Exception as e:
-        log.warning(f"mcp upsert failed: {e}")
-    try:
-        await swarm_client.create_task(
-            title=doc["title"],
-            description=doc["description"][:500],
-            meta={
-                "opportunity_id": doc["id"],
-                "source": doc.get("source"),
-                "automation_score": doc.get("automation_score"),
-                "revenue_source": "freelance_scanner_bpa",
-            },
-        )
-    except Exception as e:
-        log.warning(f"swarm create-task failed: {e}")
-    return doc
+    # Persist + fan out ecosystem hooks in parallel
+    return await _persist_and_fan_out(opp)
 
 
 @api.patch("/opportunities/{opp_id}", response_model=Opportunity)
@@ -253,48 +230,41 @@ async def analyze_opportunity_endpoint(payload: OpportunityAnalyzeRequest, curre
 
 
 # ---------- Scanning ----------
-@api.post("/scan", response_model=ScanResult)
-async def scan(payload: ScanRequest, current=Depends(get_current_user)):
-    sources = [payload.source] if payload.source != "other" else ["reddit", "fiverr", "upwork"]
-    raw_items = await scanners.scan_all(sources, payload.subreddits, payload.limit)
+async def _analyze_and_build(item: dict) -> Optional[Opportunity]:
+    """Analyze a single raw item with LLM. Returns None if dedup hits."""
+    existing = await db.opportunities.find_one(
+        {"$or": [{"source_url": item.get("source_url")}, {"title": item.get("title")}]},
+        {"_id": 0}
+    )
+    if existing:
+        return None
+    analysis = await llm_service.analyze_opportunity(item["title"], item["description"])
+    return Opportunity(
+        title=item["title"],
+        description=item["description"],
+        source=item.get("source", "manual"),
+        source_url=item.get("source_url"),
+        poster=item.get("poster"),
+        automation_score=analysis["automation_score"],
+        automation_type=analysis["automation_type"],
+        automation_reasoning=analysis["reasoning"],
+        suggested_tools=analysis["suggested_tools"],
+        time_estimate_hours=analysis["time_estimate_hours"],
+        estimated_value=analysis["recommended_price_usd"],
+    )
 
-    detected: List[dict] = []
-    for item in raw_items:
-        # Dedup by source_url or title
-        existing = await db.opportunities.find_one(
-            {"$or": [{"source_url": item.get("source_url")}, {"title": item.get("title")}]},
-            {"_id": 0}
-        )
-        if existing:
-            continue
-        analysis = await llm_service.analyze_opportunity(item["title"], item["description"])
-        opp = Opportunity(
-            title=item["title"],
-            description=item["description"],
-            source=item.get("source", "manual"),
-            source_url=item.get("source_url"),
-            poster=item.get("poster"),
-            automation_score=analysis["automation_score"],
-            automation_type=analysis["automation_type"],
-            automation_reasoning=analysis["reasoning"],
-            suggested_tools=analysis["suggested_tools"],
-            time_estimate_hours=analysis["time_estimate_hours"],
-            estimated_value=analysis["recommended_price_usd"],
-        )
-        doc = _mongo_doc(opp)
-        await db.opportunities.insert_one(doc)
-        doc.pop("_id", None)
-        detected.append(doc)
-        try:
-            await telegram_bot.notify_new_opportunity(db, doc)
-        except Exception:
-            pass
-        try:
-            await mcp_memory.upsert_opportunity(doc)
-        except Exception:
-            pass
-        try:
-            await swarm_client.create_task(
+
+async def _persist_and_fan_out(opp: Opportunity) -> dict:
+    """Insert into Mongo + run all ecosystem hooks concurrently. Returns the doc."""
+    doc = _mongo_doc(opp)
+    await db.opportunities.insert_one(doc)
+    doc.pop("_id", None)
+    # All ecosystem hooks in parallel; every hook is exception-safe internally.
+    await asyncio.gather(
+        _safe(telegram_bot.notify_new_opportunity(db, doc), "telegram notify"),
+        _safe(mcp_memory.upsert_opportunity(doc), "mcp upsert"),
+        _safe(
+            swarm_client.create_task(
                 title=doc["title"],
                 description=doc["description"][:500],
                 meta={
@@ -303,10 +273,41 @@ async def scan(payload: ScanRequest, current=Depends(get_current_user)):
                     "automation_score": doc.get("automation_score"),
                     "revenue_source": "freelance_scanner_bpa",
                 },
-            )
-        except Exception:
-            pass
+            ),
+            "swarm create-task",
+        ),
+        return_exceptions=True,
+    )
+    return doc
 
+
+async def _safe(coro, label: str):
+    """Wrap a coroutine so exceptions are logged, never re-raised."""
+    try:
+        return await coro
+    except Exception as e:
+        log.warning(f"{label} failed: {e}")
+        return None
+
+
+async def _run_scan(raw_items: List[dict], cap: int = 15) -> List[dict]:
+    """Analyze every item concurrently, then persist + fan out concurrently."""
+    if not raw_items:
+        return []
+    items = raw_items[:cap]
+    # Step 1: parallel analysis (bounded by cap)
+    built = await asyncio.gather(*[_analyze_and_build(i) for i in items], return_exceptions=True)
+    to_persist = [o for o in built if isinstance(o, Opportunity)]
+    # Step 2: parallel persistence + hooks
+    docs = await asyncio.gather(*[_persist_and_fan_out(o) for o in to_persist])
+    return docs
+
+
+@api.post("/scan", response_model=ScanResult)
+async def scan(payload: ScanRequest, current=Depends(get_current_user)):
+    sources = [payload.source] if payload.source != "other" else ["reddit", "fiverr", "upwork"]
+    raw_items = await scanners.scan_all(sources, payload.subreddits, payload.limit)
+    detected = await _run_scan(raw_items, cap=len(raw_items))
     return ScanResult(scanned=len(raw_items), detected=len(detected), opportunities=detected)
 
 
@@ -315,48 +316,7 @@ async def quick_scan(current=Depends(get_current_user)):
     """One-click scan of Reddit + curated Fiverr/Upwork samples."""
     sources = ["reddit", "fiverr", "upwork"]
     raw_items = await scanners.scan_all(sources, None, 8)
-    detected: List[dict] = []
-    for item in raw_items[:15]:  # cap
-        existing = await db.opportunities.find_one(
-            {"$or": [{"source_url": item.get("source_url")}, {"title": item.get("title")}]},
-            {"_id": 0}
-        )
-        if existing:
-            continue
-        analysis = await llm_service.analyze_opportunity(item["title"], item["description"])
-        opp = Opportunity(
-            title=item["title"],
-            description=item["description"],
-            source=item.get("source", "manual"),
-            source_url=item.get("source_url"),
-            poster=item.get("poster"),
-            automation_score=analysis["automation_score"],
-            automation_type=analysis["automation_type"],
-            automation_reasoning=analysis["reasoning"],
-            suggested_tools=analysis["suggested_tools"],
-            time_estimate_hours=analysis["time_estimate_hours"],
-            estimated_value=analysis["recommended_price_usd"],
-        )
-        doc = _mongo_doc(opp)
-        await db.opportunities.insert_one(doc)
-        doc.pop("_id", None)
-        detected.append(doc)
-        try:
-            await telegram_bot.notify_new_opportunity(db, doc)
-        except Exception:
-            pass
-        try:
-            await mcp_memory.upsert_opportunity(doc)
-        except Exception:
-            pass
-        try:
-            await swarm_client.create_task(
-                title=doc["title"],
-                description=doc["description"][:500],
-                meta={"opportunity_id": doc["id"], "revenue_source": "freelance_scanner_bpa"},
-            )
-        except Exception:
-            pass
+    detected = await _run_scan(raw_items, cap=15)
     return {"scanned": len(raw_items), "detected": len(detected), "opportunities": detected}
 
 
