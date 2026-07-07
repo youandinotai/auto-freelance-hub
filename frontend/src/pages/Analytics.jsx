@@ -15,7 +15,7 @@ function ChartCard({ title, subtitle, children, testid }) {
     <div className="sharp-card p-6" data-testid={testid}>
       <div className="overline mb-1">{title}</div>
       {subtitle && <div className="mono text-xs text-[#a1a1aa] mb-4">{subtitle}</div>}
-      <div className="h-72">{children}</div>
+      <div className="h-72 w-full" style={{ minWidth: 0, minHeight: 260 }}>{children}</div>
     </div>
   );
 }
