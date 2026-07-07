@@ -82,6 +82,15 @@ export default function AppShell() {
             <LogOut className="w-3.5 h-3.5" />
             SIGN OUT
           </button>
+          <a
+            href="https://emergent.sh"
+            target="_blank"
+            rel="noreferrer"
+            data-testid="emergent-credit-link"
+            className="block pt-3 mt-2 border-t border-[#27272a] mono text-[10px] tracking-widest text-[#a1a1aa] hover:text-[#ffd700] transition-colors"
+          >
+            BUILT BY <span className="text-[#ffd700]">EMERGENT</span> · E1
+          </a>
         </div>
       </aside>
 

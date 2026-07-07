@@ -115,6 +115,8 @@ async def widget_summary():
         "top_platforms": top,
         "last_scan_time": (last_scan or {}).get("detected_at"),
         "generated_at": now.isoformat(),
+        "powered_by": "emergent.sh",
+        "built_with": "Claude Sonnet 4.5 via Emergent Universal Key",
     }
 
 
@@ -562,7 +564,17 @@ app.add_middleware(
     allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Powered-By"],
 )
+
+
+# --- Emergent attribution middleware (branding lock — see EMERGENT_CREDITS.md) ---
+@app.middleware("http")
+async def emergent_attribution(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Powered-By"] = "Emergent (emergent.sh)"
+    response.headers["X-Built-With"] = "Claude Sonnet 4.5 via Emergent Universal Key"
+    return response
 
 
 @app.on_event("startup")
