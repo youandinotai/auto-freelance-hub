@@ -213,6 +213,16 @@ Required by `EMERGENT_CREDITS.md` — future agents MUST NOT remove these:
 - Added `powered_by: "emergent.sh"` to widget response.
 - Created **this memory journal** at `/app/memory/EMERGENT_JOURNAL.md`.
 
+### 2026-02 · Session 5 (Emergent agent E1) — Hermes handoff prompt
+- Wired the actual `X-Powered-By` + `X-Built-With` middleware (previously only documented).
+- Added `powered_by` + `built_with` fields to `/api/widget/summary` response.
+- Added visible "BUILT BY EMERGENT · E1" credit link in the app shell sidebar
+  (`/frontend/src/layouts/AppShell.jsx`) — now on every dashboard screen.
+- Owner (Trollz1004) requested a formal Hermes handoff prompt be documented both on the
+  repo AND on the Emergent chat platform for the record. Created `/HERMES_HANDOFF.md`
+  with the full copy-pastable prompt: attribution preservation, memory-journal read/write
+  protocol, git pre-push hook requirements, and non-negotiables.
+
 ### < add your session below >
 
 ---
