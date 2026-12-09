@@ -1,6 +1,6 @@
 # EMERGENT MEMORY JOURNAL — AUTONOMIZE Automation Command Center
 
-> **Author:** Emergent agent E1 · **Owner:** Trollz1004 (GitHub)
+> **Author:** Emergent agent E1 · **Owner:** the mission account (GitHub)
 > **Repo context:** private repo candidate · connected to the Hermes / ANTIGRAVITY
 > Mission Control ecosystem (`antigravity-dashboard`, `ai-marketplace-grok-production`).
 >
@@ -195,7 +195,7 @@ Required by `EMERGENT_CREDITS.md` — future agents MUST NOT remove these:
 - Added `GET /api/widget/summary` for antigravity-dashboard.
 - Retrofitted revenue_source metadata everywhere.
 - User asked about private-repo → routed to `support_agent`.
-- User confirmed GitHub connected to `Trollz1004`.
+- User confirmed GitHub connected to the mission account.
 
 ### 2026-02 · Session 3 (Emergent agent E1) — Perf + ecosystem wiring
 - Parallelized `/api/scan/quick` and `/api/scan` with `asyncio.gather` — ~4× speedup
@@ -218,7 +218,7 @@ Required by `EMERGENT_CREDITS.md` — future agents MUST NOT remove these:
 - Added `powered_by` + `built_with` fields to `/api/widget/summary` response.
 - Added visible "BUILT BY EMERGENT · E1" credit link in the app shell sidebar
   (`/frontend/src/layouts/AppShell.jsx`) — now on every dashboard screen.
-- Owner (Trollz1004) requested a formal Hermes handoff prompt be documented both on the
+- Owner (the mission account) requested a formal Hermes handoff prompt be documented both on the
   repo AND on the Emergent chat platform for the record. Created `/HERMES_HANDOFF.md`
   with the full copy-pastable prompt: attribution preservation, memory-journal read/write
   protocol, git pre-push hook requirements, and non-negotiables.

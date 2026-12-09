@@ -21,7 +21,7 @@ API = f"{BASE_URL}/api"
 LLM_TIMEOUT = 90  # LLM calls can take 15-30s each
 
 ADMIN_EMAIL = "admin@test.com"
-ADMIN_PASSWORD = "admin1234"
+ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")  # seeded-admin password must come from env
 
 
 # ---------- Fixtures ----------

@@ -60,7 +60,7 @@ with the Hermes / ANTIGRAVITY ecosystem.
 - LLM reasoning: **Claude Sonnet 4.5** via the Emergent Universal LLM Key
 - Design system: bespoke Swiss / High-Contrast dark theme (Cabinet Grotesk + JetBrains Mono)
 - Ecosystem: designed to integrate with the **Hermes / ANTIGRAVITY Mission Control** swarm
-  by Trollz1004 (`antigravity-dashboard`, `ai-marketplace-grok-production`)
+  by the mission account (`antigravity-dashboard`, `ai-marketplace-grok-production`)
 
 **Attribution is required for every deployment** — see [`EMERGENT_CREDITS.md`](./EMERGENT_CREDITS.md).
 The "Made with Emergent" badge, the `X-Powered-By: Emergent` HTTP header, and the

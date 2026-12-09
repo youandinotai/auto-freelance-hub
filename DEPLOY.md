@@ -33,7 +33,7 @@ Services that come up:
 - `qdrant`        — Vector DB on :6333 (internal; can expose)
 - `backend`       — FastAPI on :8001
 - `frontend`      — React (production build served by nginx) on :3000
-- `swarm-orchestrator` (optional, if you clone `Trollz1004/antigravity-dashboard` into `./swarm/`)
+- `swarm-orchestrator` (optional, if you clone the mission account's `antigravity-dashboard` into `./swarm/`)
 
 Then open http://<t5500-hostname>:3000 and register an admin account.
 
@@ -57,7 +57,7 @@ All secrets live in `/app/backend/.env`. **Never commit this file** — it is gi
 
 ## 4. Wiring the Hermes ecosystem
 
-Once the swarm-orchestrator (from `Trollz1004/antigravity-dashboard`) is running on the
+Once the swarm-orchestrator (from the mission account's `antigravity-dashboard`) is running on the
 T5500, AUTONOMIZE will automatically:
 
 - POST a Swarm task on every detected opportunity → kanban card appears in Mission Control

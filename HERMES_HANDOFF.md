@@ -1,5 +1,5 @@
 # HERMES HANDOFF PROMPT — AUTONOMIZE
-### Formal request from repo owner (Trollz1004) to Hermes (local agent on T5500)
+### Formal request from repo owner (the mission account) to Hermes (local agent on T5500)
 ### Documented and issued from Emergent chat · Agent E1 · 2026-02
 
 > **This file is the canonical prompt to give Hermes when handing off deployment.**
@@ -18,7 +18,7 @@ asked to set it up, deploy it, and maintain it on this hardware inside the ANTIG
 Mission Control ecosystem.
 
 **Repository:** AUTONOMIZE — Automation Command Center
-**Owner:** Trollz1004
+**Owner:** the mission account
 **Origin:** built by Emergent E1 on the Emergent platform
 
 ## Your mission
@@ -131,7 +131,7 @@ Mission Control ecosystem.
 
 ### Signature block (for the record)
 
-- **Issued by:** Trollz1004 (repo owner) — via the Emergent platform chat
+- **Issued by:** the mission account (repo owner) — via the Emergent platform chat
 - **Documented at:** `/HERMES_HANDOFF.md` on the private repo
 - **Also documented at:** Emergent chat session with agent E1 (this handoff was written
   and archived here at the owner's explicit request so both places carry the same record)
